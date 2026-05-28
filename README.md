@@ -243,26 +243,6 @@ python sonicom_checksum_fragment.py \
 
 This is useful for manual review before copying values into another project.
 
-## hrtfpykit References
-
-These tools are independent scripts, but they are designed to support SONICOM
-maintenance in [hrtfpykit](https://github.com/ArielAlvarez-Martinez/hrtfpykit).
-The main hrtfpykit concepts referenced in this README are:
-
-| hrtfpykit concept | Where it lives | Why it matters here |
-| --- | --- | --- |
-| `SONICOM` dataset class | [`src/hrtfpykit/datasets/sonicom.py`](https://github.com/ArielAlvarez-Martinez/hrtfpykit/blob/main/src/hrtfpykit/datasets/sonicom.py) | Public dataset class that users instantiate to build SONICOM datasets. |
-| `SONICOMConfig` | [`src/hrtfpykit/datasets/config.py`](https://github.com/ArielAlvarez-Martinez/hrtfpykit/blob/main/src/hrtfpykit/datasets/config.py) | Declares supported SONICOM subject IDs, resource path templates, variants, exclusions, and download configuration. |
-| `SONICOM_CHECKSUMS` | [`src/hrtfpykit/datasets/checksums.py`](https://github.com/ArielAlvarez-Martinez/hrtfpykit/blob/main/src/hrtfpykit/datasets/checksums.py) | Stores official SHA-256 checksums used to verify downloaded SONICOM resources. |
-| Download planning and verification | [`src/hrtfpykit/datasets/download.py`](https://github.com/ArielAlvarez-Martinez/hrtfpykit/blob/main/src/hrtfpykit/datasets/download.py) | Expands dataset resource configs into download jobs and verifies file checksums. |
-| SONICOM tests | [`tests/test_sonicom.py`](https://github.com/ArielAlvarez-Martinez/hrtfpykit/blob/main/tests/test_sonicom.py) | Checks the configured subject range, resource variants, download plans, and dataset behavior. |
-| SONICOM docs | [`docs/datasets/sonicom.rst`](https://github.com/ArielAlvarez-Martinez/hrtfpykit/blob/main/docs/datasets/sonicom.rst) | Documents the SONICOM snapshot currently supported by hrtfpykit. |
-| Changelog | [`CHANGELOG.md`](https://github.com/ArielAlvarez-Martinez/hrtfpykit/blob/main/CHANGELOG.md) | Records dataset support changes for users and releases. |
-
-When these tools find new SONICOM resources, hrtfpykit still needs an explicit
-code update. Checksums alone are not enough: `SONICOMConfig.subject_ids` must be
-extended, tests must reflect the new range, and the public docs/changelog must
-state the supported SONICOM snapshot.
 
 ## hrtfpykit Contribution Workflow
 

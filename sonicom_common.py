@@ -433,18 +433,18 @@ def build_checksum_tree(results: Iterable[ChecksumResult]) -> dict[str, object]:
             measured = tree["hrtf"]["measured"]
             version = measured.setdefault(job.hrtf_version, {})
             rate = version.setdefault(job.sample_rate, {})
-            rate[job.relative_path] = result.checksum
+            rate[Path(job.relative_path).name] = result.checksum
         elif job.resource == "synthetic-hrtf":
             synthetic = tree["hrtf"]["synthetic"]["generic"]
             rate = synthetic.setdefault(job.sample_rate, {})
-            rate[job.relative_path] = result.checksum
+            rate[f"{job.subject_id}/{Path(job.relative_path).name}"] = result.checksum
         elif job.resource == "scanned-mesh":
             scanned = tree["mesh"]["scanned"]
             version = scanned.setdefault(job.mesh_version, {})
-            version[job.relative_path] = result.checksum
+            version[Path(job.relative_path).name] = result.checksum
         elif job.resource == "synthetic-mesh":
             synthetic_mesh = tree["mesh"]["synthetic"]
             version = synthetic_mesh.setdefault(job.mesh_version, {})
-            version[job.relative_path] = result.checksum
+            version[Path(job.relative_path).name] = result.checksum
     return tree
 

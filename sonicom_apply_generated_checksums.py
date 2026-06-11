@@ -18,7 +18,7 @@ SCANNED_MESH_SUFFIXES = {
     "watertight": "_watertight.stl",
 }
 ENTRY_RE = re.compile(
-    r"^(?P<indent>\s*)'(?P<path>P\d{4}/[^']+)': '(?P<checksum>[0-9a-f]{64})',\s*$"
+    r"^(?P<indent>\s*)'(?P<path>P\d{4}[^']*)': '(?P<checksum>[0-9a-f]{64})',\s*$"
 )
 
 
@@ -34,15 +34,19 @@ def generated_groups(json_files: list[Path]) -> dict[tuple[object, ...], dict[st
             resource = job["resource"]
             if resource == "measured-hrtf":
                 key = (resource, job["hrtf_version"], int(job["sample_rate"]))
+                checksum_key = Path(job["relative_path"]).name
             elif resource == "synthetic-hrtf":
                 key = (resource, "generic", int(job["sample_rate"]))
+                checksum_key = f"{job['subject_id']}/{Path(job['relative_path']).name}"
             elif resource == "scanned-mesh":
                 key = (resource, job["mesh_version"])
+                checksum_key = Path(job["relative_path"]).name
             elif resource == "synthetic-mesh":
                 key = (resource, job["mesh_version"])
+                checksum_key = Path(job["relative_path"]).name
             else:
                 continue
-            groups[key][job["relative_path"]] = checksum
+            groups[key][checksum_key] = checksum
     return dict(groups)
 
 
@@ -52,25 +56,32 @@ def group_label(key: tuple[object, ...]) -> str:
 
 def path_matches_group(relative_path: str, key: tuple[object, ...]) -> bool:
     resource = key[0]
+    filename = Path(relative_path).name
     if resource == "measured-hrtf":
         _, version, sample_rate = key
         label = RATE_LABELS[int(sample_rate)]
         return (
-            f"/HRTF/HRTF/{label}/" in relative_path
-            and relative_path.endswith(f"_{version}_{label}.sofa")
+            ("/" not in relative_path or f"/HRTF/HRTF/{label}/" in relative_path)
+            and filename.endswith(f"_{version}_{label}.sofa")
         )
     if resource == "synthetic-hrtf":
         _, _, sample_rate = key
-        return relative_path.endswith(f"/SYNTHETIC_HRTF/HRIR_SONICOM_{sample_rate}.sofa")
+        return (
+            re.match(
+                rf"^P\d{{4}}/(?:SYNTHETIC_HRTF/)?HRIR_SONICOM_{sample_rate}\.sofa$",
+                relative_path,
+            )
+            is not None
+        )
     if resource == "scanned-mesh":
         _, version = key
         if version == "raw":
-            return re.match(r"^P\d{4}/3DSCAN/P\d{4}\.stl$", relative_path) is not None
+            return re.match(r"^P\d{4}\.stl$", filename) is not None
         suffix = SCANNED_MESH_SUFFIXES[str(version)]
-        return "/3DSCAN/" in relative_path and relative_path.endswith(suffix)
+        return filename.endswith(suffix)
     if resource == "synthetic-mesh":
         _, version = key
-        return "/SYNTHETIC_HRTF/" in relative_path and relative_path.endswith(f"_{version}.stl")
+        return filename.endswith(f"_{version}.stl")
     return False
 
 
